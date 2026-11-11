@@ -11,4 +11,13 @@ python-dotenv>=1.0
 PyMuPDF>=1.24
 pytest>=8.0
 streamlit>=1.32
-gunicorn>=21.0
+
+# Agentic stack (resume / portfolio)
+langchain>=0.3.0
+langchain-openai>=0.2.0
+langchain-core>=0.3.0
+langsmith>=0.1.0
+llama-index-core>=0.11.0
+llama-index-embeddings-huggingface>=0.3.0
+# CrewAI (optional): needs Python <3.14. On 3.14 the app uses LangChain multi-agent fallback.
+crewai>=0.80.0; python_version < "3.14"

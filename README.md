@@ -32,15 +32,19 @@ ClausePlain automatically parses legal text to surface the most critical informa
 ## 🛠 Tech Stack & LLM
 
 - **Language/Framework:** Python 3.11 · Streamlit
-- **Vector & Embedding:** Chroma · BGE-small
-- **LLM Engine:** Groq 
-- **Models:** 
+- **Vector & Embedding:** Chroma · BGE-small · **LlamaIndex** (Ask retrieval)
+- **Agentic layer:** **CrewAI** multi-agent briefing (Scout → Analyst → Explainer) with **LangChain** sequential-agent fallback
+- **Ask Q&A:** **LlamaIndex** retrieve + **LangChain** LCEL chain
+- **Observability:** **LangSmith** (optional — set `LANGSMITH_API_KEY`)
+- **LLM Engine:** Groq (OpenAI-compatible)
+- **Models:**
   - Default: `openai/gpt-oss-20b` (fastest open model on a free key)
   - Fallback: `openai/gpt-oss-120b` (used if the 20B model is rate-limited)
   - *Note: Llama 3.x IDs on Groq are often restricted to enterprise.*
 
+Plain-English architecture notes: [`docs/architecture.md`](docs/architecture.md) · agentic resume guide: [`docs/AGENTIC.md`](docs/AGENTIC.md)
 
-  ## 🌐 Live Demo
+## 🌐 Live Demo
 [Click here to view the app](https://clauseplain-bivsmyrudmggzmsq5bwkjm.streamlit.app/)
 
 
@@ -79,8 +83,14 @@ pip install -r requirements.txt
 
 ```bash
 cp .env.example .env
-# Open .env and paste your GROQ_API_KEY from [https://console.groq.com/keys](https://console.groq.com/keys)
+# Required: GROQ_API_KEY from https://console.groq.com/keys
+# Optional LangSmith observability:
+#   LANGCHAIN_TRACING_V2=true
+#   LANGSMITH_API_KEY=lsv2_...
+#   LANGCHAIN_PROJECT=clauseplain
 ```
+
+Prefer **Python 3.11** if you want the real **CrewAI** package. On Python 3.14 the same three analysis agents run via LangChain automatically.
 
 **3. Run the Streamlit app**
 

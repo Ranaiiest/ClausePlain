@@ -58,5 +58,4 @@ tmp/
 temp/
 *.tmp
 
-# Local product docs (not committed)
-docs/
+# Product docs are committed (PRD, architecture, AGENTIC, memory)

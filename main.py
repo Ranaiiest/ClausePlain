@@ -1,8 +1,4 @@
-"""
-ClausePlain CLI — analyze a user-uploaded legal document.
 
-    python main.py analyze path/to/contract.pdf
-"""
 from __future__ import annotations
 
 import argparse
@@ -59,12 +55,19 @@ def main() -> int:
         return 3
 
     logger.info(
-        "Analyzed '{}' with {} in {:.2f}s",
+        "Analyzed '{}' with {} in {:.2f}s (pipeline={})",
         result.contract.title,
         result.model_name,
         result.latency_seconds,
+        result.pipeline,
     )
-    print(json.dumps(result.analysis.model_dump(), indent=2, ensure_ascii=False))
+    payload = result.analysis.model_dump()
+    payload["_meta"] = {
+        "pipeline": result.pipeline,
+        "model_name": result.model_name,
+        "latency_seconds": result.latency_seconds,
+    }
+    print(json.dumps(payload, indent=2, ensure_ascii=False))
 
     if args.question:
         answer, q_latency = workspace.ask(

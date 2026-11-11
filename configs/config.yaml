@@ -43,4 +43,12 @@ llm:
   use_json_response_format: false
   reasoning_effort: "low"
 
+agentic:
+  enabled: true
+  use_crew_for_analysis: true
+  use_llamaindex_langchain_chat: true
+
+observability:
+  langsmith_project: "clauseplain"
+
 log_level: "INFO"

@@ -29,3 +29,20 @@ def llm_status() -> tuple[bool, str]:
         return False, "GROQ_API_KEY should start with gsk_"
     model = resolve_secret("GROQ_MODEL") or "openai/gpt-oss-20b"
     return True, f"Groq ready · {model}"
+
+
+def agentic_status() -> str:
+    cfg = load_config_dict()
+    agentic = cfg.get("agentic") or {}
+    if not agentic.get("enabled", True):
+        return "Classic RAG only"
+    from src.agents.crew import crewai_available
+    from src.observability.langsmith_setup import tracing_enabled
+
+    analysis = "CrewAI analysis" if crewai_available() else "LangChain multi-agent analysis"
+    bits = [analysis, "LlamaIndex + LangChain Ask"]
+    if tracing_enabled():
+        bits.append("LangSmith on")
+    else:
+        bits.append("LangSmith off (add LANGSMITH_API_KEY)")
+    return " · ".join(bits)

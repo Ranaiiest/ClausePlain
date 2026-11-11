@@ -76,6 +76,18 @@ class LLMConfig(BaseModel):
     reasoning_effort: str = "low"
 
 
+class AgenticConfig(BaseModel):
+    """LangChain + LlamaIndex + CrewAI path (resume / portfolio stack)."""
+
+    enabled: bool = True
+    use_crew_for_analysis: bool = True
+    use_llamaindex_langchain_chat: bool = True
+
+
+class ObservabilityConfig(BaseModel):
+    langsmith_project: str = "clauseplain"
+
+
 class AppConfig(BaseModel):
     """Root configuration object composing every subsystem's config."""
 
@@ -86,6 +98,8 @@ class AppConfig(BaseModel):
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     upload: UploadConfig = Field(default_factory=UploadConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)
+    agentic: AgenticConfig = Field(default_factory=AgenticConfig)
+    observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
     log_level: str = "INFO"
 
 

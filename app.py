@@ -19,7 +19,7 @@ from src.ingestion.limits import (  # noqa: E402
     max_file_bytes,
 )
 from src.product.schemas import ChatTurn, DocumentAnalysis  # noqa: E402
-from src.ui.loaders import llm_status, load_config_dict  # noqa: E402
+from src.ui.loaders import agentic_status, llm_status, load_config_dict  # noqa: E402
 from src.ui.theme import CSS  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 from src.utils.ssl_certs import configure_ssl_for_corporate_proxy  # noqa: E402
@@ -61,6 +61,7 @@ def _init_state() -> None:
     st.session_state.setdefault("rejected", False)
     st.session_state.setdefault("rejection_reason", "")
     st.session_state.setdefault("nav", "Upload")
+    st.session_state.setdefault("pipeline", "classic")
     # Apply deferred page switch BEFORE the radio widget binds to key="nav".
     pending = st.session_state.pop("pending_nav", None)
     if pending in ("Upload", "Briefing", "Ask"):
@@ -82,6 +83,7 @@ def _clear_session() -> None:
     st.session_state.word_count = 0
     st.session_state.rejected = False
     st.session_state.rejection_reason = ""
+    st.session_state.pipeline = "classic"
     st.session_state.pending_nav = "Upload"
 
 
@@ -101,6 +103,7 @@ def _render_sidebar() -> None:
         f"Max upload: {limits.max_file_mb:g} MB · {limits.max_pages} pages · "
         f"{limits.max_words:,} words"
     )
+    st.sidebar.caption(agentic_status())
     st.sidebar.divider()
     st.sidebar.markdown(
         "Your file is processed on this app. Text excerpts are sent to Groq "
@@ -184,6 +187,7 @@ def _run_upload(uploaded) -> None:
         st.session_state.chat = []
         st.session_state.model_used = result.model_name
         st.session_state.analyze_seconds = result.latency_seconds
+        st.session_state.pipeline = result.pipeline
         # Do not assign st.session_state.nav here — the radio widget already owns it.
         st.session_state.pending_nav = "Briefing"
         status.update(label="Briefing ready", state="complete")
@@ -270,9 +274,10 @@ def page_briefing() -> None:
         return
 
     st.title(analysis.title or st.session_state.doc_title or "Document briefing")
+    pipeline = st.session_state.get("pipeline") or "classic"
     st.caption(
         f"{analysis.document_type} · analyzed in {st.session_state.analyze_seconds:.1f}s "
-        f"with `{st.session_state.model_used or 'Groq'}`"
+        f"with `{st.session_state.model_used or 'Groq'}` · pipeline `{pipeline}`"
     )
 
     m1, m2, m3, m4 = st.columns(4)
@@ -422,37 +427,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-# WSGI application for Vercel deployment
-def app(environ, start_response):
-    """WSGI application entry point for Vercel."""
-    import subprocess
-    import os
-    
-    # Check if we're in a Vercel environment
-    if os.environ.get("VERCEL"):
-        # For Vercel, run Streamlit in headless mode
-        port = os.environ.get("PORT", "8000")
-        process = subprocess.Popen(
-            [
-                "streamlit",
-                "run",
-                __file__,
-                "--server.port",
-                port,
-                "--server.address",
-                "0.0.0.0",
-                "--server.headless",
-                "true",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        process.wait()
-    
-    # Fallback response
-    status = "200 OK"
-    headers = [("Content-type", "text/plain")]
-    start_response(status, headers)
-    return [b"ClausePlain is running"]
