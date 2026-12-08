@@ -58,4 +58,19 @@ tmp/
 temp/
 *.tmp
 
-# Product docs are committed (PRD, architecture, AGENTIC, memory)
+# Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/.env.local
+
+# Experiments
+data/experiments/*.db
+
+# Internal docs stay local
+/docs/
+
+# Vercel CLI local state
+.vercel/
+api/pyproject.toml
+api/uv.lock

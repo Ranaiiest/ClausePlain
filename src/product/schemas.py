@@ -1,4 +1,3 @@
-"""Structured analysis models for a user-uploaded legal document."""
 from __future__ import annotations
 
 from pydantic import BaseModel, Field

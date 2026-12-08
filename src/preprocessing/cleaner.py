@@ -1,8 +1,3 @@
-"""Text normalization for raw contract text.
-
-Legal PDFs commonly contain extra whitespace, page numbers, and
-non-standard unicode. Cleaning here does not try to preserve layout.
-"""
 from __future__ import annotations
 
 import re

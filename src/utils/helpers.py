@@ -1,18 +1,10 @@
-"""
-Small, dependency-light helper functions shared across modules.
-
-Nothing in here should import from other `src` subpackages, to keep
-this module safely importable everywhere without circular imports.
-"""
 from __future__ import annotations
 
 import hashlib
 import json
 import re
-import time
-from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 
 def ensure_dir(path: str | Path) -> Path:
@@ -59,18 +51,6 @@ def slugify(text: str) -> str:
     text = re.sub(r"[^a-z0-9]+", "_", text)
     return re.sub(r"_+", "_", text).strip("_")
 
-
-def load_json(path: str | Path) -> Any:
-    """Load and parse a JSON file.
-
-    Args:
-        path: Path to the JSON file.
-
-    Returns:
-        The parsed JSON content (dict/list/etc).
-    """
-    with Path(path).open("r", encoding="utf-8") as f:
-        return json.load(f)
 
 
 def save_json(data: Any, path: str | Path, indent: int = 2) -> None:
@@ -129,36 +109,3 @@ def extract_json_block(text: str) -> str:
     return text[start_idx:]
 
 
-@contextmanager
-def timer() -> Iterator[dict]:
-    """Context manager that measures elapsed wall-clock time in seconds.
-
-    Usage:
-        with timer() as t:
-            do_work()
-        print(t["elapsed_seconds"])
-
-    Yields:
-        A dict that gets populated with `elapsed_seconds` on exit.
-    """
-    result: dict[str, float] = {}
-    start = time.perf_counter()
-    try:
-        yield result
-    finally:
-        result["elapsed_seconds"] = round(time.perf_counter() - start, 4)
-
-
-def truncate_text(text: str, max_chars: int = 200) -> str:
-    """Truncate text for safe, compact logging.
-
-    Args:
-        text: Text to truncate.
-        max_chars: Maximum characters to keep.
-
-    Returns:
-        Truncated text with an ellipsis suffix if it was cut.
-    """
-    if len(text) <= max_chars:
-        return text
-    return text[:max_chars].rstrip() + "..."

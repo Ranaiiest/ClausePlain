@@ -1,0 +1,1 @@
+ClausePlain Developer Notes. Install dependencies with pip. Start the web UI. Put your model key in a local env file before launch. This fragment is technical documentation for engineers only and not an instrument.

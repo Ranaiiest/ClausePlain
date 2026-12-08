@@ -1,4 +1,3 @@
-"""Load user-uploaded legal files (PDF or plain text) into a Contract."""
 from __future__ import annotations
 
 from pathlib import Path

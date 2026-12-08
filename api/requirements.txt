@@ -1,0 +1,11 @@
+# Runtime deps for the Vercel Python function only (kept small for the 250 MB bundle limit).
+# Local dev, tests, and Streamlit use the root requirements.txt.
+numpy>=1.24
+pydantic>=2.0
+PyYAML>=6.0
+loguru>=0.7
+requests>=2.31
+openai>=1.40
+python-dotenv>=1.0
+fastapi>=0.110
+langsmith>=0.1.0

@@ -1,0 +1,5 @@
+MUTUAL NON-DISCLOSURE AGREEMENT
+This Mutual Non-Disclosure Agreement is entered into as of January 15, 2025 by and between Acme Robotics Pvt. Ltd. ("Acme") and BrightForge Labs LLP ("BrightForge").
+Confidential Information shall be kept secret for three (3) years. Term is two (2) years. Either party may terminate with thirty (30) days written notice.
+Liability Cap shall not exceed INR 5,00,000. Governing Law: Karnataka, India. Arbitration in Bengaluru.
+IN WITNESS WHEREOF the Parties have executed this Agreement.

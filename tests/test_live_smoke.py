@@ -1,4 +1,3 @@
-"""Optional live smoke test. Skipped when GROQ_API_KEY is missing."""
 from __future__ import annotations
 
 import os

@@ -1,12 +1,12 @@
-"""RAG context builder + one structured LLM call for a user document."""
 from __future__ import annotations
 
 from src.embeddings.embedder import Embedder
-from src.embeddings.vectordb import RetrievedChunk, VectorStore
 from src.llm.engine import LLMEngine
+from src.observability.tracing import annotate, traceable
 from src.product.parser import parse_document_analysis
-from src.product.prompts import ANALYSIS_SYSTEM, ANALYSIS_USER, RETRIEVAL_QUERIES
+from src.product.prompts import ANALYSIS_SYSTEM, ANALYSIS_USER, PROMPT_VERSION, RETRIEVAL_QUERIES
 from src.product.schemas import DocumentAnalysis
+from src.storage.base import RetrievedChunk, VectorRepository
 from src.utils.config import RetrievalConfig
 from src.utils.logger import get_logger
 
@@ -22,7 +22,7 @@ class DocumentAnalyzer:
     def __init__(
         self,
         embedder: Embedder,
-        vector_store: VectorStore,
+        vector_store: VectorRepository,
         llm: LLMEngine,
         retrieval: RetrievalConfig,
         analysis_max_tokens: int = 4096,
@@ -33,7 +33,8 @@ class DocumentAnalyzer:
         self.retrieval = retrieval
         self.analysis_max_tokens = analysis_max_tokens
 
-    def gather_context(self, contract_id: str) -> str:
+    @traceable("retrieve_briefing_context", run_type="retriever")
+    def gather_context(self, contract_id: str, *, tenant_id: str | None = None) -> str:
         seen: set[str] = set()
         chunks: list[RetrievedChunk] = []
         per_query = max(self.retrieval.top_k, 3)
@@ -44,6 +45,7 @@ class DocumentAnalyzer:
                 query_embedding=embedding,
                 top_k=per_query,
                 contract_id=contract_id,
+                tenant_id=tenant_id,
             )
             for hit in hits:
                 if hit.chunk_id in seen:
@@ -62,11 +64,22 @@ class DocumentAnalyzer:
                 break
             parts.append(block)
             used += len(block)
+        annotate(
+            contract_id=contract_id,
+            tenant_id=tenant_id,
+            chunks_retrieved=len(chunks),
+            passages_used=len(parts),
+            context_chars=used,
+        )
         return "\n\n---\n\n".join(parts)
 
-    def analyze(self, contract_id: str, title: str) -> tuple[DocumentAnalysis, float, str]:
-        context = self.gather_context(contract_id)
+    @traceable("analyze_document")
+    def analyze(
+        self, contract_id: str, title: str, *, tenant_id: str | None = None
+    ) -> tuple[DocumentAnalysis, float, str]:
+        context = self.gather_context(contract_id, tenant_id=tenant_id)
         if not context.strip():
+            annotate(tags=["empty_context"])
             return (
                 DocumentAnalysis(
                     title=title,
@@ -85,6 +98,15 @@ class DocumentAnalyzer:
             max_tokens=self.analysis_max_tokens,
         )
         analysis = parse_document_analysis(response.text, fallback_title=title)
+        annotate(
+            contract_id=contract_id,
+            tenant_id=tenant_id,
+            model=response.model_name,
+            prompt_version=PROMPT_VERSION,
+            is_legal_document=analysis.is_legal_document,
+            prompt_tokens=response.prompt_tokens,
+            completion_tokens=response.completion_tokens,
+        )
         logger.info(
             "Analyzed '{}' in {:.2f}s with model '{}'",
             contract_id,

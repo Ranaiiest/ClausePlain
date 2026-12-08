@@ -1,14 +1,21 @@
-"""Lightweight status helpers for the Streamlit app."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
+import requests
 import yaml
 
 from src.utils.config import apply_env_overrides, resolve_secret
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = ROOT / "configs" / "config.yaml"
+
+GROQ_MODELS = [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+]
+GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
 
 def load_config_dict() -> dict:
@@ -17,6 +24,41 @@ def load_config_dict() -> dict:
     with CONFIG_PATH.open(encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
     return apply_env_overrides(raw)
+
+
+def available_groq_models() -> list[str]:
+    models = list(GROQ_MODELS)
+    override = (os.getenv("GROQ_MODEL") or "").strip()
+    if override and override not in models:
+        models.insert(0, override)
+    return models
+
+
+def ollama_root_url() -> str:
+    raw = (os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434").strip().rstrip("/")
+    raw = raw.removesuffix("/v1")
+    return raw
+
+
+def ollama_openai_base_url() -> str:
+    return f"{ollama_root_url()}/v1"
+
+
+def ollama_status(timeout: float = 0.8) -> tuple[bool, list[str]]:
+    """Check if local Ollama is running and return its installed model names."""
+    try:
+        resp = requests.get(f"{ollama_root_url()}/api/tags", timeout=timeout)
+        if resp.status_code != 200:
+            return False, []
+        data = resp.json() or {}
+        names = [
+            str(m["name"]).strip()
+            for m in (data.get("models") or [])
+            if isinstance(m, dict) and m.get("name")
+        ]
+        return True, names
+    except Exception:
+        return False, []
 
 
 def llm_status() -> tuple[bool, str]:
@@ -31,18 +73,9 @@ def llm_status() -> tuple[bool, str]:
     return True, f"Groq ready · {model}"
 
 
-def agentic_status() -> str:
-    cfg = load_config_dict()
-    agentic = cfg.get("agentic") or {}
-    if not agentic.get("enabled", True):
-        return "Classic RAG only"
-    from src.agents.crew import crewai_available
-    from src.observability.langsmith_setup import tracing_enabled
+def tracing_status() -> str:
+    from src.observability.tracing import tracing_enabled
 
-    analysis = "CrewAI analysis" if crewai_available() else "LangChain multi-agent analysis"
-    bits = [analysis, "LlamaIndex + LangChain Ask"]
     if tracing_enabled():
-        bits.append("LangSmith on")
-    else:
-        bits.append("LangSmith off (add LANGSMITH_API_KEY)")
-    return " · ".join(bits)
+        return "LangSmith tracing on"
+    return "LangSmith tracing off (add LANGSMITH_API_KEY)"

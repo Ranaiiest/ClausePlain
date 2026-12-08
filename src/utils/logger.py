@@ -1,13 +1,8 @@
-"""
-Centralized logging configuration for the platform.
-
-All modules import `get_logger` from here instead of configuring
-loguru independently, so log format/sinks stay consistent app-wide.
-"""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
 from loguru import logger as _logger
 
 _CONFIGURED = False

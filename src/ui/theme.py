@@ -1,5 +1,3 @@
-"""Streamlit visual theme for ClausePlain — light main pane, dark sidebar, high contrast."""
-
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Source+Sans+3:wght@400;500;600;700&display=swap');

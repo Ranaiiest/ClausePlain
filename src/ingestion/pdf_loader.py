@@ -1,4 +1,3 @@
-"""PDF text extraction into the shared Contract schema."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -58,10 +57,18 @@ class PDFLoader:
         full_text = "\n".join(pages_text).strip()
 
         if not full_text:
-            raise ValueError(
-                f"No extractable text found in '{pdf_path}'. "
-                "This may be a scanned/image-only PDF requiring OCR (not yet supported)."
-            )
+            from src.ingestion.ocr import extract_text_with_ocr, ocr_available
+
+            if ocr_available():
+                logger.info("No native PDF text; attempting OCR fallback for {}", path)
+                full_text = extract_text_with_ocr(path)
+            if not full_text:
+                raise ValueError(
+                    f"No extractable text found in '{pdf_path}'. "
+                    "This looks like a scanned/image-only PDF. "
+                    "Install OCR extras (`pip install pytesseract pillow` + system tesseract) "
+                    "or upload a text-based PDF."
+                )
 
         if low_yield_pages:
             logger.warning(

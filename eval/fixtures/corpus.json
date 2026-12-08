@@ -1,0 +1,309 @@
+{
+  "version": 2,
+  "documents": [
+    {
+      "doc_id": "nda_acme",
+      "path": "docs/nda_acme.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "Acme Robotics Pvt. Ltd.",
+          "BrightForge Labs LLP"
+        ],
+        "money_amounts": [
+          "INR 5,00,000"
+        ],
+        "key_dates": [
+          "January 15, 2025"
+        ],
+        "governing_law_contains": [
+          "Karnataka"
+        ]
+      },
+      "qa": [
+        {
+          "question": "How long must confidential information be kept secret?",
+          "answer_contains": [
+            "three",
+            "3 years"
+          ],
+          "must_retrieve": [
+            "three (3) years"
+          ],
+          "answerable": true
+        },
+        {
+          "question": "What is the liability cap?",
+          "answer_contains": [
+            "5,00,000"
+          ],
+          "must_retrieve": [
+            "INR 5,00,000"
+          ],
+          "answerable": true
+        },
+        {
+          "question": "What equity is granted?",
+          "answer_contains": [],
+          "must_retrieve": [],
+          "answerable": false
+        }
+      ]
+    },
+    {
+      "doc_id": "offer_letter_riya",
+      "path": "docs/offer_letter_riya.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "Riya Sharma",
+          "NovaPay Technologies Ltd."
+        ],
+        "money_amounts": [
+          "INR 18,00,000",
+          "INR 1,00,000"
+        ],
+        "key_dates": [
+          "1 April 2025"
+        ],
+        "governing_law_contains": [
+          "India"
+        ]
+      },
+      "qa": [
+        {
+          "question": "What is the annual CTC?",
+          "answer_contains": [
+            "18,00,000"
+          ],
+          "must_retrieve": [
+            "INR 18,00,000"
+          ],
+          "answerable": true
+        },
+        {
+          "question": "What stock options are included?",
+          "answer_contains": [],
+          "must_retrieve": [],
+          "answerable": false
+        }
+      ]
+    },
+    {
+      "doc_id": "msa_cloud",
+      "path": "docs/msa_cloud.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "CloudNest Inc.",
+          "RetailHub Commerce Pvt. Ltd."
+        ],
+        "money_amounts": [
+          "USD 12,000"
+        ],
+        "key_dates": [
+          "10 March 2024"
+        ],
+        "governing_law_contains": [
+          "Delaware"
+        ]
+      },
+      "qa": [
+        {
+          "question": "What is the monthly fee?",
+          "answer_contains": [
+            "12,000"
+          ],
+          "must_retrieve": [
+            "USD 12,000"
+          ],
+          "answerable": true
+        }
+      ]
+    },
+    {
+      "doc_id": "lease_apartment",
+      "path": "docs/lease_apartment.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "Rajesh Mehta",
+          "Ananya Iyer"
+        ],
+        "money_amounts": [
+          "INR 35,000",
+          "INR 70,000"
+        ],
+        "key_dates": [
+          "1 July 2025"
+        ],
+        "governing_law_contains": [
+          "Maharashtra"
+        ]
+      },
+      "qa": [
+        {
+          "question": "How much is the monthly rent?",
+          "answer_contains": [
+            "35,000"
+          ],
+          "must_retrieve": [
+            "INR 35,000"
+          ],
+          "answerable": true
+        }
+      ]
+    },
+    {
+      "doc_id": "employment_agreement",
+      "path": "docs/employment_agreement.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "PixelCraft Studios Pvt. Ltd.",
+          "Kabir Khan"
+        ],
+        "money_amounts": [
+          "INR 1,25,000"
+        ],
+        "key_dates": [
+          "20 January 2025"
+        ],
+        "governing_law_contains": [
+          "Karnataka"
+        ]
+      },
+      "qa": [
+        {
+          "question": "What is the monthly salary?",
+          "answer_contains": [
+            "1,25,000"
+          ],
+          "must_retrieve": [
+            "INR 1,25,000"
+          ],
+          "answerable": true
+        }
+      ]
+    },
+    {
+      "doc_id": "sow_mobile_app",
+      "path": "docs/sow_mobile_app.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "CloudNest Inc.",
+          "RetailHub Commerce Pvt. Ltd."
+        ],
+        "money_amounts": [
+          "USD 48,000"
+        ],
+        "key_dates": [
+          "1 May 2025"
+        ],
+        "governing_law_contains": []
+      },
+      "qa": [
+        {
+          "question": "What is the fixed project fee?",
+          "answer_contains": [
+            "48,000"
+          ],
+          "must_retrieve": [
+            "USD 48,000"
+          ],
+          "answerable": true
+        }
+      ]
+    },
+    {
+      "doc_id": "dpa_privacy",
+      "path": "docs/dpa_privacy.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "SecureVault SaaS Ltd.",
+          "Helix Health Clinics"
+        ],
+        "money_amounts": [],
+        "key_dates": [
+          "5 February 2025"
+        ],
+        "governing_law_contains": [
+          "India"
+        ]
+      },
+      "qa": [
+        {
+          "question": "How quickly must a breach be notified?",
+          "answer_contains": [
+            "72",
+            "seventy-two"
+          ],
+          "must_retrieve": [
+            "seventy-two (72) hours"
+          ],
+          "answerable": true
+        }
+      ]
+    },
+    {
+      "doc_id": "court_notice",
+      "path": "docs/court_notice.txt",
+      "is_legal": true,
+      "gold": {
+        "parties": [
+          "Meera Kapoor",
+          "Horizon Builders Pvt. Ltd."
+        ],
+        "money_amounts": [
+          "INR 2,50,000"
+        ],
+        "key_dates": [
+          "18 September 2025"
+        ],
+        "governing_law_contains": []
+      },
+      "qa": [
+        {
+          "question": "How much must the defendant deposit?",
+          "answer_contains": [
+            "2,50,000"
+          ],
+          "must_retrieve": [
+            "INR 2,50,000"
+          ],
+          "answerable": true
+        }
+      ]
+    },
+    {
+      "doc_id": "recipe_cookies",
+      "path": "docs/recipe_cookies.txt",
+      "is_legal": false,
+      "gold": {},
+      "qa": []
+    },
+    {
+      "doc_id": "blog_essay",
+      "path": "docs/blog_essay.txt",
+      "is_legal": false,
+      "gold": {},
+      "qa": []
+    },
+    {
+      "doc_id": "product_readme",
+      "path": "docs/product_readme.txt",
+      "is_legal": false,
+      "gold": {},
+      "qa": []
+    },
+    {
+      "doc_id": "news_article",
+      "path": "docs/news_article.txt",
+      "is_legal": false,
+      "gold": {},
+      "qa": []
+    }
+  ]
+}

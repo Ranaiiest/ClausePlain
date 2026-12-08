@@ -1,5 +1,9 @@
-"""LLM observability helpers (LangSmith)."""
+from src.observability.tracing import (
+    annotate,
+    configure_tracing,
+    traceable,
+    tracing_enabled,
+    wrap_llm_client,
+)
 
-from src.observability.langsmith_setup import configure_langsmith, tracing_enabled
-
-__all__ = ["configure_langsmith", "tracing_enabled"]
+__all__ = ["annotate", "configure_tracing", "traceable", "tracing_enabled", "wrap_llm_client"]

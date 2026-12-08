@@ -1,0 +1,14 @@
+line-length = 110
+target-version = "py311"
+
+[lint]
+ignore = [
+  "BLE001",   # broad except used at API/agent boundaries
+  "EXE001",   # shebang scripts don't need +x in git
+  "PLE1205",  # loguru uses {} formatting
+  "ISC004",   # intentional adjacent string concat in prompts
+  "SIM102",   # nested ifs clearer for env overrides
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["E501"]

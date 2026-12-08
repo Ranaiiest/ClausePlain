@@ -1,4 +1,5 @@
-"""Prompt templates for document analysis and grounded Q&A."""
+# Bump whenever a prompt below changes; recorded on every trace and eval run.
+PROMPT_VERSION = "v2"
 
 ANALYSIS_SYSTEM = (
     "You are a careful legal explainer, not a lawyer giving advice. "
@@ -99,6 +100,10 @@ CHAT_SYSTEM = (
     "You explain legal documents in clear English. Answer only from the excerpts. "
     "When the user asks about money, dates, notice, termination, or restrictions, "
     "quote the exact figure or period. If the excerpts do not contain the answer, say so. "
+    "Format every answer in clean Markdown: lead with a 1-2 sentence direct answer, "
+    "use bullet points (- **Key Term:** explanation) on separate lines when listing "
+    "multiple clauses, obligations, or numbers, and **bold** important amounts, "
+    "deadlines, and party names. "
     "You are not a lawyer; do not give legal advice."
 )
 
@@ -112,7 +117,7 @@ Conversation so far:
 
 User question: {question}
 
-Answer in plain English. Include numbers and deadlines when they appear in the excerpts."""
+Answer in plain English using clean Markdown (short direct lead + bullet points on separate lines with **bold** keywords, amounts, and deadlines)."""
 
 RETRIEVAL_QUERIES = (
     "parties names title effective date commencement execution",

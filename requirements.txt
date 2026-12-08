@@ -1,23 +1,16 @@
-numpy>=1.24
-pydantic>=2.0
-PyYAML>=6.0
-loguru>=0.7
-tqdm>=4.66
-sentence-transformers>=2.5
-chromadb>=0.5
-requests>=2.31
-openai>=1.40
-python-dotenv>=1.0
+# Local dev, tests, and Streamlit. The Vercel API function installs api/requirements.txt instead.
+-r api/requirements.txt
+
+# Server-side PDF parsing (Streamlit / CLI; the web UI parses PDFs in the browser)
 PyMuPDF>=1.24
-pytest>=8.0
+
+# Local API server
+uvicorn>=0.27
+
+# Optional local Streamlit demo
 streamlit>=1.32
 
-# Agentic stack (resume / portfolio)
-langchain>=0.3.0
-langchain-openai>=0.2.0
-langchain-core>=0.3.0
-langsmith>=0.1.0
-llama-index-core>=0.11.0
-llama-index-embeddings-huggingface>=0.3.0
-# CrewAI (optional): needs Python <3.14. On 3.14 the app uses LangChain multi-agent fallback.
-crewai>=0.80.0; python_version < "3.14"
+# Tests and lint
+pytest>=8.0
+ruff>=0.6
+httpx>=0.27

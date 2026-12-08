@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "fluid": true,
+  "builds": [
+    {
+      "src": "web/package.json",
+      "use": "@vercel/next"
+    },
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "excludeFiles": "{.env,.env.*,.venv/**,.cursor/**,.devcontainer/**,.pytest_cache/**,.ruff_cache/**,.github/**,web/**,eval/**,tests/**,docs/**,data/**,logs/**,assets/**,src/assets/**,supabase/**,**/__pycache__/**}"
+      }
+    }
+  ],
+  "routes": [
+    { "src": "/v1/(.*)", "dest": "/api/index.py" },
+    { "src": "/health", "dest": "/api/index.py" },
+    { "src": "/(.*)", "dest": "/web/$1" }
+  ]
+}

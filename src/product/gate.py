@@ -1,4 +1,3 @@
-"""Fast heuristic: is this text a legal instrument the user uploaded to understand?"""
 from __future__ import annotations
 
 from dataclasses import dataclass

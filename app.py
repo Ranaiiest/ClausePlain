@@ -19,7 +19,15 @@ from src.ingestion.limits import (  # noqa: E402
     max_file_bytes,
 )
 from src.product.schemas import ChatTurn, DocumentAnalysis  # noqa: E402
-from src.ui.loaders import agentic_status, llm_status, load_config_dict  # noqa: E402
+from src.ui.loaders import (  # noqa: E402
+    GROQ_BASE_URL,
+    available_groq_models,
+    llm_status,
+    load_config_dict,
+    ollama_openai_base_url,
+    ollama_status,
+    tracing_status,
+)
 from src.ui.theme import CSS  # noqa: E402
 from src.utils.config import load_config  # noqa: E402
 from src.utils.ssl_certs import configure_ssl_for_corporate_proxy  # noqa: E402
@@ -33,6 +41,11 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 st.markdown(CSS, unsafe_allow_html=True)
+
+
+@st.cache_data(ttl=10, show_spinner=False)
+def _cached_ollama_status() -> tuple[bool, list[str]]:
+    return ollama_status()
 
 
 @st.cache_resource(show_spinner="Loading reading models…")
@@ -61,7 +74,6 @@ def _init_state() -> None:
     st.session_state.setdefault("rejected", False)
     st.session_state.setdefault("rejection_reason", "")
     st.session_state.setdefault("nav", "Upload")
-    st.session_state.setdefault("pipeline", "classic")
     # Apply deferred page switch BEFORE the radio widget binds to key="nav".
     pending = st.session_state.pop("pending_nav", None)
     if pending in ("Upload", "Briefing", "Ask"):
@@ -83,32 +95,87 @@ def _clear_session() -> None:
     st.session_state.word_count = 0
     st.session_state.rejected = False
     st.session_state.rejection_reason = ""
-    st.session_state.pipeline = "classic"
     st.session_state.pending_nav = "Upload"
 
 
+def _selected_llm() -> tuple[str, str, str, bool]:
+    """Return (provider, model_name, base_url, is_ready) from session state."""
+    choice = st.session_state.get("llm_provider_choice", "Groq (Cloud)")
+    if choice == "Ollama (Local)":
+        ollama_online, ollama_models = _cached_ollama_status()
+        model = st.session_state.get("ollama_model") or (ollama_models[0] if ollama_models else "")
+        ready = bool(ollama_online and model)
+        return "ollama", model, ollama_openai_base_url(), ready
+    groq_ok, _ = llm_status()
+    groq_models = available_groq_models()
+    model = st.session_state.get("groq_model") or groq_models[0]
+    return "groq", model, GROQ_BASE_URL, groq_ok
+
+
 def _render_sidebar() -> None:
-    cfg = load_config_dict()
-    llm_name = (cfg.get("llm") or {}).get("model_name", "openai/gpt-oss-20b")
-    ok, detail = llm_status()
+    ollama_online, ollama_models = _cached_ollama_status()
+    groq_ok, groq_detail = llm_status()
     limits = _upload_limits()
 
     st.sidebar.markdown("### ClausePlain")
     st.sidebar.caption("See what your legal document actually says.")
     st.sidebar.divider()
-    st.sidebar.markdown(f"**Status:** {'Ready' if ok else 'Needs API key'}")
-    st.sidebar.caption(detail)
-    st.sidebar.markdown(f"**Model:** `{llm_name}`")
+
+    ollama_label = (
+        f"Online ({len(ollama_models)} model{'s' if len(ollama_models) != 1 else ''})"
+        if ollama_online
+        else "Offline"
+    )
+    groq_label = "Ready" if groq_ok else "Needs API key"
+    st.sidebar.markdown(f"**Ollama (Local):** {ollama_label}")
+    st.sidebar.markdown(f"**Groq (Cloud):** {groq_label}")
+    if not groq_ok:
+        st.sidebar.caption(groq_detail)
+
+    if "llm_provider_choice" not in st.session_state:
+        st.session_state.llm_provider_choice = (
+            "Ollama (Local)" if (ollama_online and ollama_models) else "Groq (Cloud)"
+        )
+
+    provider_choice = st.sidebar.radio(
+        "Model backend",
+        ["Ollama (Local)", "Groq (Cloud)"],
+        key="llm_provider_choice",
+    )
+    if provider_choice == "Ollama (Local)":
+        if ollama_online and ollama_models:
+            if st.session_state.get("ollama_model") not in ollama_models:
+                st.session_state.ollama_model = ollama_models[0]
+            st.sidebar.selectbox("Local model", ollama_models, key="ollama_model")
+        elif ollama_online:
+            st.sidebar.warning("Ollama is online, but no models are pulled yet (e.g. `ollama pull llama3.1:8b`).")
+        else:
+            st.sidebar.caption("Start Ollama locally (`ollama serve`) or switch to Groq (Cloud).")
+    else:
+        groq_models = available_groq_models()
+        if st.session_state.get("groq_model") not in groq_models:
+            st.session_state.groq_model = groq_models[0]
+        st.sidebar.selectbox("Cloud model", groq_models, key="groq_model")
+
+    if st.sidebar.button("Refresh local models"):
+        _cached_ollama_status.clear()
+        st.rerun()
+
     st.sidebar.caption(
         f"Max upload: {limits.max_file_mb:g} MB · {limits.max_pages} pages · "
         f"{limits.max_words:,} words"
     )
-    st.sidebar.caption(agentic_status())
+    st.sidebar.caption(tracing_status())
     st.sidebar.divider()
-    st.sidebar.markdown(
-        "Your file is processed on this app. Text excerpts are sent to Groq "
-        "to generate the briefing and chat answers. We do not sell your documents."
-    )
+    if provider_choice == "Ollama (Local)":
+        st.sidebar.markdown(
+            "Your file is processed 100% locally via Ollama — nothing leaves your machine."
+        )
+    else:
+        st.sidebar.markdown(
+            "Your file is processed on this app. Text excerpts are sent to Groq "
+            "to generate the briefing and chat answers. We do not sell your documents."
+        )
     if st.session_state.contract_id:
         st.sidebar.divider()
         st.sidebar.caption("Current document")
@@ -164,7 +231,18 @@ def _run_upload(uploaded) -> None:
         tmp_path = str(Path(tmp_dir) / f"{safe_stem}{suffix}")
         Path(tmp_path).write_bytes(uploaded.getbuffer())
 
+        provider, model_name, base_url, ready = _selected_llm()
+        if not ready:
+            status.update(label="Model unavailable", state="error")
+            st.error(
+                "Selected Ollama model is not available locally. Start Ollama or switch to Groq (Cloud) in the sidebar."
+                if provider == "ollama"
+                else "Groq API key is missing or invalid. Add GROQ_API_KEY or switch to Ollama (Local)."
+            )
+            return
+
         workspace = get_workspace()
+        workspace.configure_llm(provider=provider, model_name=model_name, base_url=base_url)
         status.write("Checking that this is a legal document…")
         result = workspace.analyze_file(tmp_path, size_bytes=uploaded.size)
         if result.rejected:
@@ -187,7 +265,6 @@ def _run_upload(uploaded) -> None:
         st.session_state.chat = []
         st.session_state.model_used = result.model_name
         st.session_state.analyze_seconds = result.latency_seconds
-        st.session_state.pipeline = result.pipeline
         # Do not assign st.session_state.nav here — the radio widget already owns it.
         st.session_state.pending_nav = "Briefing"
         status.update(label="Briefing ready", state="complete")
@@ -274,10 +351,9 @@ def page_briefing() -> None:
         return
 
     st.title(analysis.title or st.session_state.doc_title or "Document briefing")
-    pipeline = st.session_state.get("pipeline") or "classic"
     st.caption(
         f"{analysis.document_type} · analyzed in {st.session_state.analyze_seconds:.1f}s "
-        f"with `{st.session_state.model_used or 'Groq'}` · pipeline `{pipeline}`"
+        f"with `{st.session_state.model_used or 'Groq'}`"
     )
 
     m1, m2, m3, m4 = st.columns(4)
@@ -395,7 +471,15 @@ def page_ask() -> None:
     with st.chat_message("assistant"):
         with st.spinner("Looking in the document…"):
             try:
+                provider, model_name, base_url, ready = _selected_llm()
+                if not ready:
+                    raise RuntimeError(
+                        "Selected Ollama model is offline. Start Ollama or switch to Groq (Cloud) in the sidebar."
+                        if provider == "ollama"
+                        else "Groq API key is missing or invalid."
+                    )
                 workspace = get_workspace()
+                workspace.configure_llm(provider=provider, model_name=model_name, base_url=base_url)
                 answer, _ = workspace.ask(
                     st.session_state.contract_id,
                     st.session_state.doc_title or "document",

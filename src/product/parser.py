@@ -1,4 +1,3 @@
-"""Parse LLM JSON into a DocumentAnalysis without crashing on messy output."""
 from __future__ import annotations
 
 import json

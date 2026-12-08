@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-11-30T23:32:43.196720+00:00",
+  "offline": {
+    "gate": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "n": 12
+    },
+    "retrieval": {
+      "n": 9,
+      "hit_at_k": 1.0,
+      "mrr": 1.0,
+      "k": 5,
+      "latency_p50_s": 0.0,
+      "latency_p95_s": 0.0001
+    }
+  },
+  "live": {
+    "provider": "ollama",
+    "model": "qwen2.5:7b",
+    "prompt_version": "v1",
+    "generated_at": "2026-11-30T22:13:10.605672+00:00",
+    "n_docs": 8,
+    "extraction_accuracy": 0.969,
+    "groundedness": 0.812,
+    "hallucination_proxy": 0.188,
+    "refusal_accuracy": 0.5,
+    "analyze_latency_p50_s": 51.1993,
+    "analyze_latency_p95_s": 70.4516,
+    "ask_latency_p50_s": 1.4257,
+    "ask_latency_p95_s": 1.9068,
+    "est_tokens_per_contract_p50": 67.0
+  }
+}

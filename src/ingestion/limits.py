@@ -1,7 +1,5 @@
-"""Upload size limits and user-facing rejection errors."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 
 from src.utils.config import UploadConfig
@@ -23,13 +21,6 @@ class NotLegalDocumentError(UploadRejectedError):
     def __init__(self, message: str, reason: str = ""):
         super().__init__(message)
         self.reason = reason or message
-
-
-@dataclass(frozen=True)
-class SizeCheck:
-    bytes: int
-    max_bytes: int
-    pages: int | None = None
 
 
 def max_file_bytes(config: UploadConfig) -> int:

@@ -1,21 +1,3 @@
-"""
-Adaptive chunking strategy for contract text.
-
-Rationale (from dataset analysis):
-    - Average contract: ~8,000 words; largest: ~47,000 words.
-    - Sending a full contract into a local 7B LLM's context window is
-      not feasible, so retrieval over chunks is mandatory.
-    - Small contracts (e.g. one-page joint-filing agreements) don't
-      benefit from chunking overhead and can be treated as a single chunk.
-
-Strategy:
-    - If word count <= `small_doc_word_threshold`: emit one chunk = whole doc.
-    - Otherwise: recursively split on a priority list of separators
-      (paragraph breaks -> line breaks -> sentence breaks -> words),
-      targeting `chunk_size_tokens` with `chunk_overlap_tokens` overlap,
-      approximating tokens via whitespace-word counts (adequate for
-      chunk-size purposes; exact tokenization happens inside the LLM/embedder).
-"""
 from __future__ import annotations
 
 from src.ingestion.schemas import Contract

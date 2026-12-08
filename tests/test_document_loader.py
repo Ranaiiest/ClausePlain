@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from src.ingestion.document_loader import load_legal_document
-from src.ingestion.limits import FileTooLargeError, DocumentTooLongError, validate_file_size
+from src.ingestion.limits import DocumentTooLongError, FileTooLargeError, validate_file_size
 from src.utils.config import UploadConfig
 
 
