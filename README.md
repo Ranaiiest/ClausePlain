@@ -54,7 +54,7 @@ Upload a contract, offer letter, NDA, lease, or court notice. ClausePlain gives 
 
 ## Live demo
 
-**👉 [clauseplain on Vercel](https://YOUR-VERCEL-URL.vercel.app)**
+**👉 [clauseplain on Vercel](https://clause-plain.vercel.app/)**
 
 - Production runs Groq (`openai/gpt-oss-20b`, with `120b` as a fallback) and Supabase `pgvector` storage.
 - Try it with the sample documents in [`eval/fixtures/docs/`](eval/fixtures/docs/), for example `nda_acme.txt` or `offer_letter_riya.txt`.
