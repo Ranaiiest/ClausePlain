@@ -124,7 +124,10 @@ def health() -> HealthResponse:
 
 @app.get("/v1/providers", response_model=ProviderStatusResponse)
 def providers() -> ProviderStatusResponse:
-    online, models = ollama_status()
+    if os.getenv("VERCEL"):
+        online, models = False, []
+    else:
+        online, models = ollama_status()
     groq_ready = bool(resolve_secret("GROQ_API_KEY"))
     default = "ollama" if (online and models) else "groq"
     return ProviderStatusResponse(

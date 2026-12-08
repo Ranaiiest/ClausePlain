@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 from loguru import logger as _logger
@@ -14,26 +16,16 @@ def configure_logging(
     rotation: str = "10 MB",
     retention: str = "10 days",
 ) -> None:
-    """Configure the global loguru sink. Safe to call multiple times.
-
-    Args:
-        log_dir: Directory where rotating log files are written.
-        level: Minimum log level ("DEBUG", "INFO", "WARNING", "ERROR").
-        rotation: Loguru rotation policy (size or time based).
-        retention: How long to keep rotated log files.
-    """
     global _CONFIGURED
     if _CONFIGURED:
         return
 
-    Path(log_dir).mkdir(parents=True, exist_ok=True)
-
-    _logger.remove()  # drop default handler to avoid duplicate console logs
+    _logger.remove()
 
     _logger.add(
         sys.stderr,
         level=level,
-        colorize=True,
+        colorize=not bool(os.getenv("VERCEL")),
         format=(
             "<green>{time:YYYY-MM-DD HH:mm:ss}</green> | "
             "<level>{level: <8}</level> | "
@@ -41,27 +33,28 @@ def configure_logging(
             "- <level>{message}</level>"
         ),
     )
-    _logger.add(
-        str(Path(log_dir) / "platform.log"),
-        level=level,
-        rotation=rotation,
-        retention=retention,
-        backtrace=True,
-        diagnose=False,
-        format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
-    )
+
+    if not os.getenv("VERCEL"):
+        for target_dir in (Path(log_dir), Path(tempfile.gettempdir()) / "clauseplain_logs"):
+            try:
+                target_dir.mkdir(parents=True, exist_ok=True)
+                _logger.add(
+                    str(target_dir / "platform.log"),
+                    level=level,
+                    rotation=rotation,
+                    retention=retention,
+                    backtrace=True,
+                    diagnose=False,
+                    format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
+                )
+                break
+            except OSError:
+                continue
+
     _CONFIGURED = True
 
 
 def get_logger(name: str):
-    """Return a bound loguru logger tagged with the calling module's name.
-
-    Args:
-        name: Typically `__name__` of the calling module.
-
-    Returns:
-        A loguru logger instance bound with a `module` context field.
-    """
     if not _CONFIGURED:
         configure_logging()
     return _logger.bind(module=name)
